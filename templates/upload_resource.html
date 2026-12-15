@@ -1,0 +1,299 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+<div class="card">
+
+    <p class="muted">
+        RESOURCE PROTECTION
+    </p>
+
+    <h2>
+        Upload Protected Resource
+    </h2>
+
+    <p class="muted">
+        Drag and drop a file or click the upload
+        area, then define the attributes required
+        to decrypt it.
+    </p>
+
+
+    <form
+        method="POST"
+        enctype="multipart/form-data"
+        id="uploadForm"
+    >
+
+        <input
+            type="hidden"
+            name="csrf_token"
+            value="{{ csrf_token() }}"
+        >
+
+
+        <label>
+            Resource File
+        </label>
+
+
+        <div
+            id="dropZone"
+            style="
+                border: 2px dashed #3b82f6;
+                border-radius: 12px;
+                padding: 38px 20px;
+                text-align: center;
+                cursor: pointer;
+                margin-bottom: 20px;
+                background: #0f172a;
+                transition: 0.2s;
+            "
+        >
+
+            <div
+                style="
+                    font-size: 38px;
+                    margin-bottom: 10px;
+                "
+            >
+                ↑
+            </div>
+
+            <strong>
+                Drag & Drop Resource Here
+            </strong>
+
+            <p class="muted">
+                or click to browse files
+            </p>
+
+            <p
+                id="selectedFile"
+                style="
+                    margin-bottom: 0;
+                    color: #93c5fd;
+                    font-weight: bold;
+                "
+            >
+                No file selected
+            </p>
+
+        </div>
+
+
+        <input
+            id="fileInput"
+            type="file"
+            name="file"
+            required
+            style="display: none;"
+        >
+
+
+        <label>
+            Required Role
+        </label>
+
+        <input
+            type="text"
+            name="required_role"
+            placeholder="Example: Security Analyst"
+            required
+        >
+
+
+        <label>
+            Required Department
+        </label>
+
+        <input
+            type="text"
+            name="required_department"
+            placeholder="Example: Cybersecurity"
+            required
+        >
+
+
+        <label>
+            Minimum Authorization Level
+        </label>
+
+        <select
+            name="minimum_authorization_level"
+            required
+        >
+
+            <option value="1">
+                Level 1
+            </option>
+
+            <option value="2">
+                Level 2
+            </option>
+
+            <option value="3">
+                Level 3
+            </option>
+
+            <option value="4">
+                Level 4
+            </option>
+
+            <option value="5">
+                Level 5
+            </option>
+
+        </select>
+
+
+        <button type="submit">
+            Encrypt & Upload Resource
+        </button>
+
+    </form>
+
+
+    <p class="footer-note">
+        Files are encrypted using AES-256-GCM.
+        The AES key is protected using the
+        resource's CP-ABE access policy.
+    </p>
+
+</div>
+
+
+<script>
+
+    const dropZone =
+        document.getElementById(
+            "dropZone"
+        );
+
+    const fileInput =
+        document.getElementById(
+            "fileInput"
+        );
+
+    const selectedFile =
+        document.getElementById(
+            "selectedFile"
+        );
+
+
+    dropZone.addEventListener(
+        "click",
+        function () {
+
+            fileInput.click();
+
+        }
+    );
+
+
+    fileInput.addEventListener(
+        "change",
+        function () {
+
+            if (
+                fileInput.files.length > 0
+            ) {
+
+                showSelectedFile(
+                    fileInput.files[0]
+                );
+
+            }
+
+        }
+    );
+
+
+    dropZone.addEventListener(
+        "dragover",
+        function (event) {
+
+            event.preventDefault();
+
+            dropZone.style.borderColor =
+                "#22c55e";
+
+            dropZone.style.background =
+                "#13231d";
+
+        }
+    );
+
+
+    dropZone.addEventListener(
+        "dragleave",
+        function () {
+
+            dropZone.style.borderColor =
+                "#3b82f6";
+
+            dropZone.style.background =
+                "#0f172a";
+
+        }
+    );
+
+
+    dropZone.addEventListener(
+        "drop",
+        function (event) {
+
+            event.preventDefault();
+
+            dropZone.style.borderColor =
+                "#3b82f6";
+
+            dropZone.style.background =
+                "#0f172a";
+
+
+            if (
+                event.dataTransfer.files.length
+                > 0
+            ) {
+
+                const droppedFile =
+                    event.dataTransfer.files[0];
+
+                const transfer =
+                    new DataTransfer();
+
+                transfer.items.add(
+                    droppedFile
+                );
+
+                fileInput.files =
+                    transfer.files;
+
+                showSelectedFile(
+                    droppedFile
+                );
+
+            }
+
+        }
+    );
+
+
+    function showSelectedFile(file) {
+
+        const sizeKB = (
+            file.size / 1024
+        ).toFixed(1);
+
+        selectedFile.textContent =
+            file.name
+            + " — "
+            + sizeKB
+            + " KB";
+
+    }
+
+</script>
+
+{% endblock %}

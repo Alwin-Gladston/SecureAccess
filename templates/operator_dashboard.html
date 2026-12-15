@@ -1,0 +1,91 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+<p class="muted">SECURITY MONITORING</p>
+
+<h1>Security Operator Dashboard</h1>
+
+<p class="muted">
+    Read-only monitoring of authentication,
+    protected-resource activity and security events.
+</p>
+
+{% if service_online %}
+<div class="success">
+    CP-ABE security service is online.
+</div>
+{% else %}
+<div class="danger">
+    CP-ABE security service is offline.
+</div>
+{% endif %}
+
+<div class="stats">
+    <div class="stat-box"><p>Total Events</p><p class="stat-number">{{ total_events }}</p></div>
+    <div class="stat-box"><p>Successful Logins</p><p class="stat-number">{{ login_success_count }}</p></div>
+    <div class="stat-box"><p>Failed / Blocked Logins</p><p class="stat-number">{{ failed_login_count }}</p></div>
+    <div class="stat-box"><p>Granted Access</p><p class="stat-number">{{ granted_count }}</p></div>
+    <div class="stat-box"><p>Denied Access</p><p class="stat-number">{{ denied_count }}</p></div>
+    <div class="stat-box"><p>Protected Resources</p><p class="stat-number">{{ resource_count }}</p></div>
+    <div class="stat-box"><p>Accounts</p><p class="stat-number">{{ user_count }}</p></div>
+</div>
+
+<div class="wide-card">
+    <h2>Read-Only Monitoring</h2>
+    <div class="actions">
+        <a class="button" href="{{ url_for('operator_events') }}">View All Events</a>
+        <a class="button" href="{{ url_for('operator_users') }}">View Users</a>
+        <a class="button" href="{{ url_for('operator_resources') }}">View Resources</a>
+    </div>
+</div>
+
+<div class="wide-card">
+    <h2>Recent Security Events</h2>
+    {% if recent_events %}
+    <table>
+        <thead>
+            <tr>
+                <th>Actor</th>
+                <th>Event</th>
+                <th>Target / Resource</th>
+                <th>Result</th>
+                <th>Details</th>
+                <th>Time</th>
+            </tr>
+        </thead>
+        <tbody>
+        {% for event in recent_events %}
+            <tr>
+                <td>{{ event.actor_email or "Unknown" }}</td>
+                <td><span class="badge badge-blue">{{ event.event_type }}</span></td>
+                <td>
+                    {% if event.target_user %}
+                        {{ event.target_user.name }} ({{ event.target_user.email }})
+                    {% elif event.resource_name %}
+                        {{ event.resource_name }}
+                    {% else %}
+                        -
+                    {% endif %}
+                </td>
+                <td>
+                    {% if event.result in ["SUCCESS", "GRANTED"] %}
+                        <span class="badge badge-green">{{ event.result }}</span>
+                    {% elif event.result in ["FAILED", "DENIED"] %}
+                        <span class="badge badge-red">{{ event.result }}</span>
+                    {% else %}
+                        {{ event.result }}
+                    {% endif %}
+                </td>
+                <td>{{ event.details or "-" }}</td>
+                <td>{{ event.requested_at.strftime('%d %b %Y %H:%M:%S') if event.requested_at else "-" }}</td>
+            </tr>
+        {% endfor %}
+        </tbody>
+    </table>
+    {% else %}
+    <p class="muted">No security events have been recorded yet.</p>
+    {% endif %}
+</div>
+
+{% endblock %}

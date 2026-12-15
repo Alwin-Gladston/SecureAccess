@@ -1,0 +1,68 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+<p class="muted">READ-ONLY MONITORING</p>
+<h1>User Accounts</h1>
+<p class="muted">
+    Security Operator view of account types, attributes and account status.
+    No changes can be made from this page.
+</p>
+
+<div class="wide-card">
+    {% if users %}
+    <table>
+        <thead>
+            <tr>
+                <th>ID</th>
+                <th>User</th>
+                <th>Account Type</th>
+                <th>Role</th>
+                <th>Department</th>
+                <th>Level</th>
+                <th>Status</th>
+            </tr>
+        </thead>
+        <tbody>
+        {% for user in users %}
+            <tr>
+                <td>{{ user.id }}</td>
+                <td>
+                    <strong>{{ user.name }}</strong><br>
+                    <span class="muted">{{ user.email }}</span>
+                </td>
+                <td>
+                    {% if user.account_type == "ADMIN" %}
+                        <span class="badge badge-yellow">ADMIN</span>
+                    {% elif user.account_type == "SECURITY_OPERATOR" %}
+                        <span class="badge badge-blue">SECURITY OPERATOR</span>
+                    {% else %}
+                        <span class="badge badge-blue">USER</span>
+                    {% endif %}
+                </td>
+                <td>{{ user.role or "-" }}</td>
+                <td>{{ user.department or "-" }}</td>
+                <td>
+                    {% if user.account_type == "USER" %}
+                        <span class="badge badge-blue">L{{ user.authorization_level }}</span>
+                    {% else %}
+                        -
+                    {% endif %}
+                </td>
+                <td>
+                    {% if user.active %}
+                        <span class="badge badge-green">ACTIVE</span>
+                    {% else %}
+                        <span class="badge badge-red">INACTIVE</span>
+                    {% endif %}
+                </td>
+            </tr>
+        {% endfor %}
+        </tbody>
+    </table>
+    {% else %}
+    <p class="muted">No accounts found.</p>
+    {% endif %}
+</div>
+
+{% endblock %}

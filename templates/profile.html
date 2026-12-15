@@ -1,0 +1,143 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+<div class="wide-card">
+
+    <p class="muted">
+        ACCOUNT PROFILE
+    </p>
+
+    <h1>
+        {{ current_user.name }}
+    </h1>
+
+    <p class="muted">
+        Account identity and security information.
+    </p>
+
+
+    <div class="profile-grid">
+
+        <div class="profile-item">
+
+            <small>User ID</small>
+
+            <strong>
+                {{ current_user.id }}
+            </strong>
+
+        </div>
+
+
+        <div class="profile-item">
+
+            <small>Email Address</small>
+
+            <strong>
+                {{ current_user.email }}
+            </strong>
+
+        </div>
+
+
+        <div class="profile-item">
+
+            <small>Role</small>
+
+            <strong>
+                {{ current_user.role or "Not assigned" }}
+            </strong>
+
+        </div>
+
+
+        <div class="profile-item">
+
+            <small>Department</small>
+
+            <strong>
+                {{ current_user.department or "Not assigned" }}
+            </strong>
+
+        </div>
+
+
+        <div class="profile-item">
+
+            <small>Authorization Level</small>
+
+            <span class="badge badge-blue">
+                Level {{ current_user.authorization_level }}
+            </span>
+
+        </div>
+
+
+        <div class="profile-item">
+
+            <small>Account Type</small>
+
+            {% if current_user.is_admin %}
+
+                <span class="badge badge-yellow">
+                    Administrator
+                </span>
+
+            {% else %}
+
+                <span class="badge badge-blue">
+                    Standard User
+                </span>
+
+            {% endif %}
+
+        </div>
+
+
+        <div class="profile-item">
+
+            <small>Account Status</small>
+
+            {% if current_user.active %}
+
+                <span class="badge badge-green">
+                    Active
+                </span>
+
+            {% else %}
+
+                <span class="badge badge-red">
+                    Deactivated
+                </span>
+
+            {% endif %}
+
+        </div>
+
+
+        <div class="profile-item">
+
+            <small>Registered On</small>
+
+            <strong>
+                {{ current_user.created_at.strftime('%d %B %Y') }}
+            </strong>
+
+        </div>
+
+    </div>
+
+
+    <br>
+
+    <a
+        class="button"
+        href="{{ url_for('change_password') }}"
+    >
+        Change Password
+    </a>
+
+</div>
+
+{% endblock %}

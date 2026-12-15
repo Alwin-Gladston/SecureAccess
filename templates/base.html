@@ -1,0 +1,1036 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0"
+    >
+
+    <title>SecureAccess</title>
+
+    <style>
+
+        * {
+            box-sizing: border-box;
+        }
+
+        :root {
+            --background: #0b1120;
+            --surface: #111827;
+            --surface-light: #1f2937;
+            --border: #293548;
+            --text: #f3f4f6;
+            --muted: #94a3b8;
+            --blue: #3b82f6;
+            --blue-hover: #2563eb;
+            --green: #22c55e;
+            --red: #ef4444;
+            --yellow: #f59e0b;
+        }
+
+        body {
+            margin: 0;
+            min-height: 100vh;
+
+            font-family:
+                Inter,
+                Arial,
+                sans-serif;
+
+            background:
+                linear-gradient(
+                    135deg,
+                    #07101f,
+                    #0b1120
+                );
+
+            color: var(--text);
+        }
+
+        nav {
+            min-height: 70px;
+
+            background-color:
+                rgba(17, 24, 39, 0.96);
+
+            border-bottom:
+                1px solid var(--border);
+
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+
+            padding: 0 6%;
+        }
+
+        .brand {
+            font-size: 21px;
+            font-weight: bold;
+            color: white;
+            text-decoration: none;
+        }
+
+        .brand span {
+            color: var(--blue);
+        }
+
+        .nav-links {
+            display: flex;
+            align-items: center;
+            gap: 24px;
+        }
+
+        .nav-links a {
+            color: #d1d5db;
+            text-decoration: none;
+            font-size: 14px;
+        }
+
+        .nav-links a:hover {
+            color: white;
+        }
+
+        .container {
+            width: 90%;
+            max-width: 1180px;
+            margin: 45px auto;
+        }
+
+        .hero {
+            padding: 70px 0;
+            max-width: 750px;
+        }
+
+        .hero-label {
+            color: var(--blue);
+            font-size: 14px;
+            font-weight: bold;
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+        }
+
+        .hero h1 {
+            font-size: 46px;
+            line-height: 1.15;
+            margin: 15px 0;
+        }
+
+        .hero p {
+            color: var(--muted);
+            font-size: 18px;
+            line-height: 1.7;
+        }
+
+        .card,
+        .wide-card,
+        .stat-box {
+            background-color: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+        }
+
+        .card {
+            max-width: 550px;
+            margin: 30px auto;
+            padding: 32px;
+        }
+
+        .wide-card {
+            padding: 28px;
+            margin-top: 25px;
+            overflow-x: auto;
+        }
+
+        .card h2,
+        .wide-card h2 {
+            margin-top: 0;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 6px;
+            color: #d1d5db;
+            font-size: 14px;
+            font-weight: bold;
+        }
+
+        input,
+        select {
+            width: 100%;
+            padding: 12px 14px;
+            margin-bottom: 20px;
+
+            background-color: #0f172a;
+            color: white;
+
+            border: 1px solid #334155;
+            border-radius: 7px;
+
+            font-size: 15px;
+        }
+
+        input:focus,
+        select:focus {
+            outline: none;
+            border-color: var(--blue);
+        }
+
+        button,
+        .button {
+            display: inline-block;
+
+            background-color: var(--blue);
+            color: white;
+
+            border: none;
+            border-radius: 7px;
+
+            padding: 11px 18px;
+
+            cursor: pointer;
+            text-decoration: none;
+
+            font-size: 14px;
+            font-weight: bold;
+        }
+
+        button:hover,
+        .button:hover {
+            background-color: var(--blue-hover);
+        }
+
+        button:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .button-danger {
+            background-color: #991b1b;
+            color: white;
+        }
+
+        .button-danger:hover {
+            background-color: #b91c1c;
+        }
+
+        .button-success {
+            background-color: #15803d;
+        }
+
+        .button-success:hover {
+            background-color: #16a34a;
+        }
+
+        .button-secondary {
+            background-color: #1f2937;
+            color: #e5e7eb;
+            border: 1px solid #374151;
+        }
+
+        .button-secondary:hover {
+            background-color: #374151;
+        }
+
+        .success,
+        .danger {
+            padding: 14px 16px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+        }
+
+        .success {
+            background-color:
+                rgba(34, 197, 94, 0.12);
+
+            border:
+                1px solid
+                rgba(34, 197, 94, 0.35);
+
+            color: #86efac;
+        }
+
+        .danger {
+            background-color:
+                rgba(239, 68, 68, 0.12);
+
+            border:
+                1px solid
+                rgba(239, 68, 68, 0.35);
+
+            color: #fca5a5;
+        }
+
+        .muted {
+            color: var(--muted);
+        }
+
+        .stats {
+            display: grid;
+
+            grid-template-columns:
+                repeat(
+                    auto-fit,
+                    minmax(180px, 1fr)
+                );
+
+            gap: 18px;
+            margin: 25px 0;
+        }
+
+        .stat-box {
+            padding: 22px;
+        }
+
+        .stat-box p {
+            margin: 0;
+            color: var(--muted);
+        }
+
+        .stat-number {
+            font-size: 32px;
+            font-weight: bold;
+            color: white !important;
+            margin-top: 10px !important;
+        }
+
+        .profile-grid {
+            display: grid;
+
+            grid-template-columns:
+                repeat(
+                    auto-fit,
+                    minmax(200px, 1fr)
+                );
+
+            gap: 16px;
+            margin-top: 25px;
+        }
+
+        .profile-item {
+            background-color: #0f172a;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 18px;
+        }
+
+        .profile-item small {
+            color: var(--muted);
+            display: block;
+            margin-bottom: 7px;
+        }
+
+        .profile-item strong {
+            font-size: 17px;
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 5px 9px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: bold;
+        }
+
+        .badge-blue {
+            background-color:
+                rgba(59, 130, 246, 0.18);
+
+            color: #93c5fd;
+        }
+
+        .badge-green {
+            background-color:
+                rgba(34, 197, 94, 0.18);
+
+            color: #86efac;
+        }
+
+        .badge-red {
+            background-color:
+                rgba(239, 68, 68, 0.18);
+
+            color: #fca5a5;
+        }
+
+        .badge-yellow {
+            background-color:
+                rgba(245, 158, 11, 0.18);
+
+            color: #fcd34d;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+            min-width: 900px;
+        }
+
+        th,
+        td {
+            text-align: left;
+            padding: 14px 12px;
+
+            border-bottom:
+                1px solid var(--border);
+        }
+
+        th {
+            color: var(--muted);
+            font-size: 12px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        td {
+            font-size: 14px;
+        }
+
+        tr:hover td {
+            background-color:
+                rgba(255, 255, 255, 0.02);
+        }
+
+        .actions {
+            display: flex;
+            gap: 8px;
+            align-items: center;
+        }
+
+        .actions form {
+            margin: 0;
+        }
+
+        .actions button,
+        .actions .button {
+            white-space: nowrap;
+        }
+
+        a {
+            color: #60a5fa;
+        }
+
+        .footer-note {
+            color: var(--muted);
+            font-size: 13px;
+            margin-top: 35px;
+        }
+
+        .search-row {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+            margin-top: 20px;
+        }
+
+        .search-row input {
+            margin: 0;
+            max-width: 420px;
+        }
+
+
+        /* -----------------------------------------
+           CHATBOT
+        ----------------------------------------- */
+
+        .chatbot-page {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .chatbot-heading {
+            flex-shrink: 0;
+        }
+
+        .chatbot-label {
+            margin-bottom: 12px;
+        }
+
+        .chat-shell {
+            height: 600px;
+
+            background-color: var(--surface);
+
+            border:
+                1px solid var(--border);
+
+            border-radius: 14px;
+
+            padding: 24px;
+
+            margin-top: 25px;
+
+            display: flex;
+            flex-direction: column;
+
+            overflow: hidden;
+        }
+
+        .chat-history {
+            flex: 1;
+            min-height: 0;
+
+            overflow-y: auto;
+            overflow-x: hidden;
+
+            padding-right: 10px;
+
+            scroll-behavior: smooth;
+        }
+
+        .chat-history::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        .chat-history::-webkit-scrollbar-track {
+            background: #0f172a;
+            border-radius: 8px;
+        }
+
+        .chat-history::-webkit-scrollbar-thumb {
+            background: #334155;
+            border-radius: 8px;
+        }
+
+        .chat-history::-webkit-scrollbar-thumb:hover {
+            background: #475569;
+        }
+
+        .chat-message {
+            max-width: 78%;
+
+            padding: 15px 18px;
+
+            border-radius: 12px;
+
+            margin-bottom: 16px;
+
+            line-height: 1.5;
+        }
+
+        .chat-message p {
+            margin-bottom: 0;
+        }
+
+        .bot-message {
+            background-color: #172033;
+
+            border:
+                1px solid #293548;
+        }
+
+        .user-message {
+            background-color:
+                rgba(59, 130, 246, 0.18);
+
+            border:
+                1px solid
+                rgba(59, 130, 246, 0.35);
+
+            margin-left: auto;
+        }
+
+        .chat-results {
+            margin: 8px 0 20px 0;
+        }
+
+        .resource-result {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 20px;
+
+            background-color: #0f172a;
+
+            border:
+                1px solid var(--border);
+
+            border-radius: 10px;
+
+            padding: 16px;
+
+            margin-bottom: 12px;
+        }
+
+        .resource-result p {
+            margin-bottom: 0;
+        }
+
+        .resource-result form {
+            margin: 0;
+            flex-shrink: 0;
+        }
+
+        .chat-input-row {
+            flex-shrink: 0;
+
+            display: flex;
+            align-items: center;
+            gap: 10px;
+
+            padding-top: 18px;
+            margin-top: 10px;
+
+            border-top:
+                1px solid var(--border);
+
+            background-color: var(--surface);
+        }
+
+        .chat-input-row input {
+            flex: 1;
+            margin: 0;
+        }
+
+        .chat-input-row button {
+            flex-shrink: 0;
+            white-space: nowrap;
+        }
+
+
+        /* -----------------------------------------
+           CUSTOM MODAL
+        ----------------------------------------- */
+
+        body.modal-open {
+            overflow: hidden;
+        }
+
+        .modal-overlay {
+            position: fixed;
+
+            inset: 0;
+
+            background-color:
+                rgba(2, 6, 23, 0.78);
+
+            backdrop-filter:
+                blur(5px);
+
+            display: flex;
+            align-items: center;
+            justify-content: center;
+
+            padding: 20px;
+
+            opacity: 0;
+            visibility: hidden;
+
+            transition:
+                opacity 0.18s ease,
+                visibility 0.18s ease;
+
+            z-index: 9999;
+        }
+
+        .modal-overlay.modal-visible {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        .modal-card {
+            width: 100%;
+            max-width: 500px;
+
+            background:
+                linear-gradient(
+                    145deg,
+                    #111827,
+                    #0f172a
+                );
+
+            border:
+                1px solid #334155;
+
+            border-radius: 16px;
+
+            padding: 30px;
+
+            box-shadow:
+                0 25px 60px
+                rgba(0, 0, 0, 0.45);
+
+            transform:
+                translateY(10px)
+                scale(0.98);
+
+            transition:
+                transform 0.18s ease;
+        }
+
+        .modal-visible .modal-card {
+            transform:
+                translateY(0)
+                scale(1);
+        }
+
+        .modal-icon {
+            width: 48px;
+            height: 48px;
+
+            display: flex;
+            align-items: center;
+            justify-content: center;
+
+            border-radius: 50%;
+
+            margin-bottom: 18px;
+
+            font-size: 24px;
+            font-weight: bold;
+        }
+
+        .modal-icon-danger {
+            background-color:
+                rgba(239, 68, 68, 0.14);
+
+            border:
+                1px solid
+                rgba(239, 68, 68, 0.35);
+
+            color: #f87171;
+        }
+
+        .modal-card h2 {
+            margin:
+                0 0 12px 0;
+
+            font-size: 25px;
+        }
+
+        .modal-description {
+            margin:
+                0 0 20px 0;
+
+            color: #cbd5e1;
+
+            line-height: 1.6;
+        }
+
+        .modal-description strong {
+            color: white;
+            word-break: break-word;
+        }
+
+        .modal-warning {
+            background-color:
+                rgba(239, 68, 68, 0.08);
+
+            border:
+                1px solid
+                rgba(239, 68, 68, 0.22);
+
+            border-radius: 10px;
+
+            padding: 15px;
+
+            margin-bottom: 24px;
+
+            color: #fca5a5;
+        }
+
+        .modal-warning strong {
+            display: block;
+            margin-bottom: 6px;
+        }
+
+        .modal-warning p {
+            margin: 0;
+
+            color: #cbd5e1;
+
+            line-height: 1.5;
+
+            font-size: 14px;
+        }
+
+        .modal-actions {
+            display: flex;
+            justify-content: flex-end;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .modal-actions form {
+            margin: 0;
+        }
+
+
+        @media (max-width: 700px) {
+
+            nav {
+                padding: 15px 5%;
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 15px;
+            }
+
+            .nav-links {
+                gap: 15px;
+                flex-wrap: wrap;
+            }
+
+            .hero h1 {
+                font-size: 34px;
+            }
+
+            .container {
+                margin-top: 30px;
+            }
+
+            .search-row {
+                flex-direction: column;
+                align-items: stretch;
+            }
+
+            .search-row input {
+                max-width: none;
+            }
+
+            .chat-shell {
+                height: 65vh;
+                min-height: 500px;
+                padding: 16px;
+            }
+
+            .chat-message {
+                max-width: 92%;
+            }
+
+            .resource-result {
+                flex-direction: column;
+                align-items: stretch;
+            }
+
+            .chat-input-row {
+                flex-direction: row;
+            }
+
+            .modal-card {
+                padding: 22px;
+            }
+
+            .modal-actions {
+                flex-direction: column-reverse;
+            }
+
+            .modal-actions button,
+            .modal-actions form {
+                width: 100%;
+            }
+
+            .modal-actions form button {
+                width: 100%;
+            }
+        }
+
+    </style>
+
+</head>
+
+
+<body>
+
+<nav>
+
+    <a
+        class="brand"
+        href="{{ url_for('home') }}"
+    >
+        Secure<span>Access</span>
+    </a>
+
+
+    <div class="nav-links">
+
+        <a href="{{ url_for('home') }}">
+            Home
+        </a>
+
+
+        {% if current_user.is_authenticated %}
+
+            {% if current_user.is_admin %}
+
+                <a href="{{ url_for('admin_dashboard') }}">
+                    Admin Dashboard
+                </a>
+
+                <a href="{{ url_for('admin_resources') }}">
+                    Resources
+                </a>
+
+                <a href="{{ url_for('admin_access_logs') }}">
+                    Access Logs
+                </a>
+
+            {% elif current_user.is_security_operator %}
+
+                <a href="{{ url_for('operator_dashboard') }}">
+                    Monitoring Dashboard
+                </a>
+
+                <a href="{{ url_for('operator_events') }}">
+                    Event Logs
+                </a>
+
+                <a href="{{ url_for('operator_users') }}">
+                    Users
+                </a>
+
+                <a href="{{ url_for('operator_resources') }}">
+                    Resources
+                </a>
+
+            {% else %}
+
+                <a href="{{ url_for('dashboard') }}">
+                    Dashboard
+                </a>
+
+                <a href="{{ url_for('user_resources') }}">
+                    Resources
+                </a>
+
+                <a href="{{ url_for('chatbot') }}">
+                    Chatbot
+                </a>
+
+            {% endif %}
+
+
+            <a href="{{ url_for('profile') }}">
+                Profile
+            </a>
+
+
+            <a href="{{ url_for('change_password') }}">
+                Change Password
+            </a>
+
+
+            <a href="{{ url_for('logout') }}">
+                Logout
+            </a>
+
+
+        {% else %}
+
+            <a href="{{ url_for('login') }}">
+                Login
+            </a>
+
+            <a href="{{ url_for('register') }}">
+                Register
+            </a>
+
+        {% endif %}
+
+    </div>
+
+</nav>
+
+
+<div class="container">
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+
+        {% if messages %}
+
+            {% for category, message in messages %}
+
+                <div class="{{ category }}">
+                    {{ message }}
+                </div>
+
+            {% endfor %}
+
+        {% endif %}
+
+    {% endwith %}
+
+
+    {% block content %}
+
+        <div class="hero">
+
+            <div class="hero-label">
+                Attribute-Based Security
+            </div>
+
+            <h1>
+                Secure access built around
+                user attributes.
+            </h1>
+
+            <p>
+                A secure access-control platform using
+                authentication, administrator-managed
+                attributes and Ciphertext-Policy
+                Attribute-Based Encryption.
+            </p>
+
+
+            {% if current_user.is_authenticated %}
+
+                {% if current_user.is_admin %}
+
+                    <a
+                        class="button"
+                        href="{{ url_for('admin_dashboard') }}"
+                    >
+                        Open Admin Dashboard
+                    </a>
+
+                {% elif current_user.is_security_operator %}
+
+                    <a
+                        class="button"
+                        href="{{ url_for('operator_dashboard') }}"
+                    >
+                        Open Monitoring Dashboard
+                    </a>
+
+                {% else %}
+
+                    <a
+                        class="button"
+                        href="{{ url_for('dashboard') }}"
+                    >
+                        Open Dashboard
+                    </a>
+
+                {% endif %}
+
+            {% else %}
+
+                <a
+                    class="button"
+                    href="{{ url_for('login') }}"
+                >
+                    Login
+                </a>
+
+                <a
+                    class="button"
+                    href="{{ url_for('register') }}"
+                    style="margin-left: 8px;"
+                >
+                    Create Account
+                </a>
+
+            {% endif %}
+
+        </div>
+
+    {% endblock %}
+
+</div>
+
+</body>
+
+</html>

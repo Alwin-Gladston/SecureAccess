@@ -1,0 +1,618 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+<div class="chatbot-page">
+
+    <div class="chatbot-heading">
+
+        <p class="muted chatbot-label">
+            RESOURCE ASSISTANT
+        </p>
+
+        <h1>
+            Secure Resource Chatbot
+        </h1>
+
+        <p class="muted">
+            Ask for protected resources using
+            natural-language requests. CP-ABE always
+            makes the final access decision.
+        </p>
+
+    </div>
+
+
+    <div class="chat-shell">
+
+        <div
+            class="chat-history"
+            id="chatHistory"
+        >
+
+            <div class="chat-message bot-message">
+
+                <strong>
+                    SecureAccess Assistant
+                </strong>
+
+                <p>
+                    Hello {{ current_user.name }}.
+                    Tell me which protected resource
+                    you need.
+                </p>
+
+                <p class="muted">
+                    Try: "show cybersecurity resources",
+                    "find classified report",
+                    "what resources can I access?",
+                    "my attributes", or "help".
+                </p>
+
+            </div>
+
+
+            {% for item in chat_history %}
+
+                {% if item.sender == "user" %}
+
+                    <div
+                        class="chat-message
+                               user-message"
+                    >
+
+                        <strong>
+                            You
+                        </strong>
+
+                        <p>
+                            {{ item.message }}
+                        </p>
+
+                    </div>
+
+                {% else %}
+
+                    <div
+                        class="chat-message
+                               bot-message"
+                    >
+
+                        <strong>
+                            SecureAccess Assistant
+                        </strong>
+
+                        <p>
+                            {{ item.message }}
+                        </p>
+
+                    </div>
+
+
+                    {% if item.resource_ids %}
+
+                        <div class="chat-results">
+
+                            {% for resource_id in item.resource_ids %}
+
+                                {% set resource =
+                                    resources_by_id.get(
+                                        resource_id
+                                    )
+                                %}
+
+                                {% if resource %}
+
+                                    <div
+                                        class="resource-result"
+                                    >
+
+                                        <div>
+
+                                            <strong>
+                                                {{
+                                                    resource.original_filename
+                                                }}
+                                            </strong>
+
+                                            <p class="muted">
+
+                                                Role:
+                                                {{
+                                                    resource.required_role
+                                                }}
+
+                                                |
+
+                                                Department:
+                                                {{
+                                                    resource.required_department
+                                                }}
+
+                                                |
+
+                                                Minimum Level:
+                                                L{{
+                                                    resource.minimum_authorization_level
+                                                }}
+
+                                            </p>
+
+                                        </div>
+
+
+                                        <form
+                                            method="POST"
+                                            action="{{
+                                                url_for(
+                                                    'download_resource',
+                                                    resource_id=resource.id
+                                                )
+                                            }}"
+                                        >
+
+                                            <input
+                                                type="hidden"
+                                                name="csrf_token"
+                                                value="{{
+                                                    csrf_token()
+                                                }}"
+                                            >
+
+                                            <button
+                                                type="submit"
+                                            >
+                                                Request & Download
+                                            </button>
+
+                                        </form>
+
+                                    </div>
+
+                                {% endif %}
+
+                            {% endfor %}
+
+                        </div>
+
+                    {% endif %}
+
+                {% endif %}
+
+            {% endfor %}
+
+        </div>
+
+
+        <form
+            class="chat-input-row"
+            id="chatForm"
+        >
+
+            <input
+                type="text"
+                id="chatInput"
+                placeholder="Ask for a protected resource..."
+                autocomplete="off"
+                required
+                autofocus
+            >
+
+            <button
+                type="submit"
+                id="sendButton"
+            >
+                Send
+            </button>
+
+        </form>
+
+    </div>
+
+</div>
+
+
+<script>
+
+    const chatForm =
+        document.getElementById(
+            "chatForm"
+        );
+
+    const chatInput =
+        document.getElementById(
+            "chatInput"
+        );
+
+    const chatHistory =
+        document.getElementById(
+            "chatHistory"
+        );
+
+    const sendButton =
+        document.getElementById(
+            "sendButton"
+        );
+
+    const csrfToken =
+        "{{ csrf_token() }}";
+
+
+    function scrollToBottom() {
+
+        requestAnimationFrame(
+            function () {
+
+                chatHistory.scrollTop =
+                    chatHistory.scrollHeight;
+
+            }
+        );
+
+    }
+
+
+    function createMessage(
+        sender,
+        text
+    ) {
+
+        const message =
+            document.createElement(
+                "div"
+            );
+
+        message.classList.add(
+            "chat-message"
+        );
+
+
+        if (sender === "user") {
+
+            message.classList.add(
+                "user-message"
+            );
+
+            const title =
+                document.createElement(
+                    "strong"
+                );
+
+            title.textContent =
+                "You";
+
+            message.appendChild(
+                title
+            );
+
+        } else {
+
+            message.classList.add(
+                "bot-message"
+            );
+
+            const title =
+                document.createElement(
+                    "strong"
+                );
+
+            title.textContent =
+                "SecureAccess Assistant";
+
+            message.appendChild(
+                title
+            );
+
+        }
+
+
+        const paragraph =
+            document.createElement(
+                "p"
+            );
+
+        paragraph.textContent =
+            text;
+
+        message.appendChild(
+            paragraph
+        );
+
+        chatHistory.appendChild(
+            message
+        );
+
+        scrollToBottom();
+
+    }
+
+
+    function createResourceResult(
+        resource
+    ) {
+
+        const result =
+            document.createElement(
+                "div"
+            );
+
+        result.classList.add(
+            "resource-result"
+        );
+
+
+        const information =
+            document.createElement(
+                "div"
+            );
+
+
+        const title =
+            document.createElement(
+                "strong"
+            );
+
+        title.textContent =
+            resource.filename;
+
+
+        const details =
+            document.createElement(
+                "p"
+            );
+
+        details.classList.add(
+            "muted"
+        );
+
+        details.textContent =
+            "Role: "
+            + resource.role
+            + " | Department: "
+            + resource.department
+            + " | Minimum Level: L"
+            + resource.minimum_level;
+
+
+        information.appendChild(
+            title
+        );
+
+        information.appendChild(
+            details
+        );
+
+
+        const form =
+            document.createElement(
+                "form"
+            );
+
+        form.method =
+            "POST";
+
+        form.action =
+            resource.download_url;
+
+
+        const csrfInput =
+            document.createElement(
+                "input"
+            );
+
+        csrfInput.type =
+            "hidden";
+
+        csrfInput.name =
+            "csrf_token";
+
+        csrfInput.value =
+            csrfToken;
+
+
+        const button =
+            document.createElement(
+                "button"
+            );
+
+        button.type =
+            "submit";
+
+        button.textContent =
+            "Request & Download";
+
+
+        form.appendChild(
+            csrfInput
+        );
+
+        form.appendChild(
+            button
+        );
+
+
+        result.appendChild(
+            information
+        );
+
+        result.appendChild(
+            form
+        );
+
+        chatHistory.appendChild(
+            result
+        );
+
+        scrollToBottom();
+
+    }
+
+
+    async function sendMessage() {
+
+        const message =
+            chatInput.value.trim();
+
+
+        if (!message) {
+
+            return;
+
+        }
+
+
+        createMessage(
+            "user",
+            message
+        );
+
+
+        chatInput.value =
+            "";
+
+        chatInput.focus();
+
+
+        sendButton.disabled =
+            true;
+
+
+        try {
+
+            const response =
+                await fetch(
+                    "{{ url_for('chatbot_message') }}",
+                    {
+                        method: "POST",
+
+                        headers: {
+
+                            "Content-Type":
+                                "application/json",
+
+                            "X-CSRFToken":
+                                csrfToken
+
+                        },
+
+                        body:
+                            JSON.stringify({
+                                message: message
+                            })
+                    }
+                );
+
+
+            const data =
+                await response.json();
+
+
+            if (
+                !response.ok
+                || !data.success
+            ) {
+
+                createMessage(
+                    "bot",
+                    data.error
+                    || "Something went wrong."
+                );
+
+                return;
+
+            }
+
+
+            createMessage(
+                "bot",
+                data.message
+            );
+
+
+            if (
+                data.resources
+                && data.resources.length > 0
+            ) {
+
+                data.resources.forEach(
+                    function (resource) {
+
+                        createResourceResult(
+                            resource
+                        );
+
+                    }
+                );
+
+            }
+
+
+            scrollToBottom();
+
+        } catch (error) {
+
+            createMessage(
+                "bot",
+                "The chatbot could not "
+                + "process your request."
+            );
+
+        } finally {
+
+            sendButton.disabled =
+                false;
+
+            chatInput.focus();
+
+            scrollToBottom();
+
+        }
+
+    }
+
+
+    chatForm.addEventListener(
+        "submit",
+        function (event) {
+
+            event.preventDefault();
+
+            sendMessage();
+
+        }
+    );
+
+
+    chatInput.addEventListener(
+        "keydown",
+        function (event) {
+
+            if (
+                event.key === "Enter"
+                && !event.shiftKey
+            ) {
+
+                event.preventDefault();
+
+                sendMessage();
+
+            }
+
+        }
+    );
+
+
+    window.addEventListener(
+        "load",
+        function () {
+
+            scrollToBottom();
+
+            chatInput.focus();
+
+        }
+    );
+
+</script>
+
+{% endblock %}

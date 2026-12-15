@@ -1,0 +1,552 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+<p class="muted">
+    ADMINISTRATION
+</p>
+
+<h1>
+    Admin Dashboard
+</h1>
+
+<p class="muted">
+    Manage users, protected resources,
+    and security activity from one place.
+</p>
+
+
+{% if service_online %}
+
+    <div class="success">
+        CP-ABE security service is online.
+    </div>
+
+{% else %}
+
+    <div class="danger">
+        CP-ABE security service is offline.
+        Protected-resource cryptographic operations
+        are currently unavailable.
+    </div>
+
+{% endif %}
+
+
+<div class="stats">
+
+    <div class="stat-box">
+
+        <p>Total Users</p>
+
+        <p class="stat-number">
+            {{ total_users }}
+        </p>
+
+    </div>
+
+
+    <div class="stat-box">
+
+        <p>Active Users</p>
+
+        <p class="stat-number">
+            {{ active_user_count }}
+        </p>
+
+    </div>
+
+
+    <div class="stat-box">
+
+        <p>Protected Resources</p>
+
+        <p class="stat-number">
+            {{ resource_count }}
+        </p>
+
+    </div>
+
+
+    <div class="stat-box">
+
+        <p>Audit Events</p>
+
+        <p class="stat-number">
+            {{ total_audit_events }}
+        </p>
+
+    </div>
+
+
+    <div class="stat-box">
+
+        <p>Granted Access</p>
+
+        <p class="stat-number">
+            {{ granted_count }}
+        </p>
+
+    </div>
+
+
+    <div class="stat-box">
+
+        <p>Denied Access</p>
+
+        <p class="stat-number">
+            {{ denied_count }}
+        </p>
+
+    </div>
+
+</div>
+
+
+<div class="wide-card">
+
+    <h2>
+        Quick Actions
+    </h2>
+
+    <div class="actions">
+
+        <a
+            class="button"
+            href="{{ url_for('upload_resource') }}"
+        >
+            Upload Resource
+        </a>
+
+        <a
+            class="button"
+            href="{{ url_for('admin_resources') }}"
+        >
+            Manage Resources
+        </a>
+
+        <a
+            class="button"
+            href="{{ url_for('admin_access_logs') }}"
+        >
+            View Security Audit
+        </a>
+
+    </div>
+
+</div>
+
+
+<div class="wide-card">
+
+    <h2>
+        Recent Security Activity
+    </h2>
+
+
+    {% if recent_activity %}
+
+        <table>
+
+            <thead>
+
+                <tr>
+                    <th>User</th>
+                    <th>Event</th>
+                    <th>Resource</th>
+                    <th>Result</th>
+                    <th>Time</th>
+                </tr>
+
+            </thead>
+
+
+            <tbody>
+
+                {% for log in recent_activity %}
+
+                    <tr>
+
+                        <td>
+
+                            <strong>
+                                {{ log.user.name }}
+                            </strong>
+
+                            <br>
+
+                            <span class="muted">
+                                {{ log.user.email }}
+                            </span>
+
+                        </td>
+
+
+                        <td>
+
+                            {% if log.event_type == "RESOURCE_ACCESS" %}
+
+                                <span class="badge badge-blue">
+                                    RESOURCE ACCESS
+                                </span>
+
+                            {% elif log.event_type == "RESOURCE_UPLOADED" %}
+
+                                <span class="badge badge-green">
+                                    RESOURCE UPLOADED
+                                </span>
+
+                            {% elif log.event_type == "RESOURCE_DELETED" %}
+
+                                <span class="badge badge-yellow">
+                                    RESOURCE DELETED
+                                </span>
+
+                            {% else %}
+
+                                {{ log.event_type }}
+
+                            {% endif %}
+
+                        </td>
+
+
+                        <td>
+                            {{ log.resource_name or "Unknown Resource" }}
+                        </td>
+
+
+                        <td>
+
+                            {% if log.result == "GRANTED" %}
+
+                                <span class="badge badge-green">
+                                    GRANTED
+                                </span>
+
+                            {% elif log.result == "DENIED" %}
+
+                                <span class="badge badge-red">
+                                    DENIED
+                                </span>
+
+                            {% elif log.result == "SUCCESS" %}
+
+                                <span class="badge badge-green">
+                                    SUCCESS
+                                </span>
+
+                            {% else %}
+
+                                {{ log.result }}
+
+                            {% endif %}
+
+                        </td>
+
+
+                        <td>
+
+                            {% if log.requested_at %}
+
+                                {{ log.requested_at.strftime(
+                                    '%d %b %Y %H:%M:%S'
+                                ) }}
+
+                            {% else %}
+
+                                -
+
+                            {% endif %}
+
+                        </td>
+
+                    </tr>
+
+                {% endfor %}
+
+            </tbody>
+
+        </table>
+
+
+        <div style="margin-top: 20px;">
+
+            <a
+                class="button"
+                href="{{ url_for('admin_access_logs') }}"
+            >
+                View All Audit Events
+            </a>
+
+        </div>
+
+
+    {% else %}
+
+        <p class="muted">
+            No security activity has been
+            recorded yet.
+        </p>
+
+    {% endif %}
+
+</div>
+
+
+<div class="wide-card">
+
+    <h2>
+        User Management
+    </h2>
+
+
+    <div class="stats">
+
+        <div class="stat-box">
+
+            <p>Administrators</p>
+
+            <p class="stat-number">
+                {{ admin_count }}
+            </p>
+
+        </div>
+
+
+        <div class="stat-box">
+
+            <p>Normal Users</p>
+
+            <p class="stat-number">
+                {{ normal_user_count }}
+            </p>
+
+        </div>
+
+    </div>
+
+
+    <form
+        method="GET"
+        action="{{ url_for('admin_dashboard') }}"
+        class="search-row"
+    >
+
+        <input
+            type="text"
+            name="search"
+            value="{{ search }}"
+            placeholder="Search users by name, email, role or department..."
+        >
+
+        <button type="submit">
+            Search
+        </button>
+
+
+        {% if search %}
+
+            <a
+                class="button"
+                href="{{ url_for('admin_dashboard') }}"
+            >
+                Clear
+            </a>
+
+        {% endif %}
+
+    </form>
+
+
+    {% if users %}
+
+        <table>
+
+            <thead>
+
+                <tr>
+                    <th>ID</th>
+                    <th>User</th>
+                    <th>Role</th>
+                    <th>Department</th>
+                    <th>Level</th>
+                    <th>Type</th>
+                    <th>Status</th>
+                    <th>Actions</th>
+                </tr>
+
+            </thead>
+
+
+            <tbody>
+
+                {% for user in users %}
+
+                    <tr>
+
+                        <td>
+                            {{ user.id }}
+                        </td>
+
+
+                        <td>
+
+                            <strong>
+                                {{ user.name }}
+                            </strong>
+
+                            <br>
+
+                            <span class="muted">
+                                {{ user.email }}
+                            </span>
+
+                        </td>
+
+
+                        <td>
+                            {{ user.role or "Not assigned" }}
+                        </td>
+
+
+                        <td>
+                            {{ user.department or "Not assigned" }}
+                        </td>
+
+
+                        <td>
+
+                            {% if user.is_admin %}
+
+                                -
+
+                            {% else %}
+
+                                <span class="badge badge-blue">
+                                    L{{ user.authorization_level }}
+                                </span>
+
+                            {% endif %}
+
+                        </td>
+
+
+                        <td>
+
+                            {% if user.is_admin %}
+
+                                <span class="badge badge-yellow">
+                                    ADMIN
+                                </span>
+
+                            {% else %}
+
+                                <span class="badge badge-blue">
+                                    USER
+                                </span>
+
+                            {% endif %}
+
+                        </td>
+
+
+                        <td>
+
+                            {% if user.active %}
+
+                                <span class="badge badge-green">
+                                    ACTIVE
+                                </span>
+
+                            {% else %}
+
+                                <span class="badge badge-red">
+                                    INACTIVE
+                                </span>
+
+                            {% endif %}
+
+                        </td>
+
+
+                        <td>
+
+                            <div class="actions">
+
+                                <a
+                                    class="button"
+                                    href="{{ url_for(
+                                        'edit_user',
+                                        user_id=user.id
+                                    ) }}"
+                                >
+                                    Edit Attributes
+                                </a>
+
+
+                                {% if user.id != current_user.id %}
+
+                                    <form
+                                        method="POST"
+                                        action="{{ url_for(
+                                            'toggle_user_active',
+                                            user_id=user.id
+                                        ) }}"
+                                    >
+
+                                        <input
+                                            type="hidden"
+                                            name="csrf_token"
+                                            value="{{ csrf_token() }}"
+                                        >
+
+
+                                        {% if user.active %}
+
+                                            <button
+                                                type="submit"
+                                                class="button-danger"
+                                            >
+                                                Deactivate
+                                            </button>
+
+                                        {% else %}
+
+                                            <button
+                                                type="submit"
+                                                class="button-success"
+                                            >
+                                                Activate
+                                            </button>
+
+                                        {% endif %}
+
+                                    </form>
+
+                                {% endif %}
+
+                            </div>
+
+                        </td>
+
+                    </tr>
+
+                {% endfor %}
+
+            </tbody>
+
+        </table>
+
+
+    {% else %}
+
+        <p class="muted">
+            No users matched your search.
+        </p>
+
+    {% endif %}
+
+</div>
+
+{% endblock %}

@@ -1,0 +1,206 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+<p class="muted">
+    SECURE RESOURCES
+</p>
+
+<h1>
+    Protected Resources
+</h1>
+
+<p class="muted">
+    Access is determined cryptographically
+    using your assigned security attributes.
+</p>
+
+
+{% if service_online %}
+
+    <div class="success">
+        CP-ABE security service is online.
+    </div>
+
+{% else %}
+
+    <div class="danger">
+        CP-ABE security service is currently offline.
+        Protected resources cannot be decrypted.
+    </div>
+
+{% endif %}
+
+
+<div class="wide-card">
+
+    <h2>
+        Available Resources
+    </h2>
+
+
+    {% if resources %}
+
+        <table>
+
+            <thead>
+
+                <tr>
+                    <th>File</th>
+                    <th>Required Role</th>
+                    <th>Department</th>
+                    <th>Minimum Level</th>
+                    <th>Uploaded</th>
+                    <th>Action</th>
+                </tr>
+
+            </thead>
+
+
+            <tbody>
+
+                {% for resource in resources %}
+
+                    <tr>
+
+                        <td>
+
+                            <strong>
+                                {{ resource.original_filename }}
+                            </strong>
+
+                        </td>
+
+
+                        <td>
+                            {{ resource.required_role }}
+                        </td>
+
+
+                        <td>
+                            {{ resource.required_department }}
+                        </td>
+
+
+                        <td>
+
+                            <span class="badge badge-blue">
+                                L{{ resource.minimum_authorization_level }}
+                            </span>
+
+                        </td>
+
+
+                        <td>
+
+                            {% if resource.uploaded_at %}
+
+                                {{ resource.uploaded_at.strftime(
+                                    '%d %b %Y %H:%M'
+                                ) }}
+
+                            {% else %}
+
+                                -
+
+                            {% endif %}
+
+                        </td>
+
+
+                        <td>
+
+                            <form
+                                method="POST"
+                                action="{{ url_for(
+                                    'download_resource',
+                                    resource_id=resource.id
+                                ) }}"
+                            >
+
+                                <input
+                                    type="hidden"
+                                    name="csrf_token"
+                                    value="{{ csrf_token() }}"
+                                >
+
+                                <button
+                                    type="submit"
+                                    {% if not service_online %}
+                                        disabled
+                                    {% endif %}
+                                >
+                                    Request & Download
+                                </button>
+
+                            </form>
+
+                        </td>
+
+                    </tr>
+
+                {% endfor %}
+
+            </tbody>
+
+        </table>
+
+
+    {% else %}
+
+        <p class="muted">
+            No protected resources are
+            currently available.
+        </p>
+
+    {% endif %}
+
+</div>
+
+
+<div class="wide-card">
+
+    <h2>
+        Your Security Attributes
+    </h2>
+
+
+    <div class="profile-grid">
+
+        <div class="profile-item">
+
+            <small>Role</small>
+
+            <strong>
+                {{ current_user.role or "Not assigned" }}
+            </strong>
+
+        </div>
+
+
+        <div class="profile-item">
+
+            <small>Department</small>
+
+            <strong>
+                {{ current_user.department or "Not assigned" }}
+            </strong>
+
+        </div>
+
+
+        <div class="profile-item">
+
+            <small>Authorization Level</small>
+
+            <span class="badge badge-blue">
+                Level {{ current_user.authorization_level }}
+            </span>
+
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}

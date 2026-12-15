@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+<p class="muted">READ-ONLY MONITORING</p>
+<h1>Protected Resources</h1>
+<p class="muted">
+    Security Operator view of protected resources and CP-ABE policies.
+    Uploading, deleting and downloading are disabled for this role.
+</p>
+
+{% if service_online %}
+<div class="success">CP-ABE security service is online.</div>
+{% else %}
+<div class="danger">CP-ABE security service is offline.</div>
+{% endif %}
+
+<div class="wide-card">
+    {% if resources %}
+    <table>
+        <thead>
+            <tr>
+                <th>ID</th>
+                <th>File</th>
+                <th>Role</th>
+                <th>Department</th>
+                <th>Min Level</th>
+                <th>CP-ABE Policy</th>
+                <th>Uploader</th>
+                <th>Uploaded</th>
+            </tr>
+        </thead>
+        <tbody>
+        {% for resource in resources %}
+            <tr>
+                <td>{{ resource.id }}</td>
+                <td><strong>{{ resource.original_filename }}</strong></td>
+                <td>{{ resource.required_role }}</td>
+                <td>{{ resource.required_department }}</td>
+                <td><span class="badge badge-blue">L{{ resource.minimum_authorization_level }}</span></td>
+                <td>{{ resource.cpabe_policy }}</td>
+                <td>{{ resource.uploader.name }}</td>
+                <td>{{ resource.uploaded_at.strftime('%d %b %Y %H:%M') if resource.uploaded_at else "-" }}</td>
+            </tr>
+        {% endfor %}
+        </tbody>
+    </table>
+    {% else %}
+    <p class="muted">No protected resources currently exist.</p>
+    {% endif %}
+</div>
+
+{% endblock %}

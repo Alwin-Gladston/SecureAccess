@@ -1,0 +1,5 @@
+Flask>=3.0,<4
+cryptography>=42,<52
+pyparsing>=3.1,<4
+# Charm-Crypto Framework 0.63 is required but is typically installed from source.
+# It also requires the PBC and GMP native libraries. See cpabe_service/README.md.

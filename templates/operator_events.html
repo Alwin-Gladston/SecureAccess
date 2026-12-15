@@ -1,0 +1,89 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+<p class="muted">SECURITY MONITORING</p>
+<h1>Complete Event Log</h1>
+<p class="muted">
+    Read-only audit trail of authentication, administration,
+    resource access, chatbot activity and security failures.
+</p>
+
+<div class="wide-card">
+    <form method="GET" action="{{ url_for('operator_events') }}" class="search-row">
+        <select name="event" style="margin:0; max-width:320px;">
+            <option value="">All Event Types</option>
+            {% for event_type in event_types %}
+                <option value="{{ event_type }}" {% if event_filter == event_type %}selected{% endif %}>
+                    {{ event_type }}
+                </option>
+            {% endfor %}
+        </select>
+
+        <select name="result" style="margin:0; max-width:220px;">
+            <option value="">All Results</option>
+            {% for result in ["SUCCESS", "FAILED", "GRANTED", "DENIED"] %}
+                <option value="{{ result }}" {% if result_filter == result %}selected{% endif %}>
+                    {{ result }}
+                </option>
+            {% endfor %}
+        </select>
+
+        <button type="submit">Filter</button>
+        <a class="button" href="{{ url_for('operator_events') }}">Clear</a>
+    </form>
+</div>
+
+<div class="wide-card">
+    <h2>Events</h2>
+
+    {% if events %}
+    <table>
+        <thead>
+            <tr>
+                <th>ID</th>
+                <th>Actor</th>
+                <th>Event</th>
+                <th>Target User</th>
+                <th>Resource</th>
+                <th>Result</th>
+                <th>Details</th>
+                <th>Time</th>
+            </tr>
+        </thead>
+        <tbody>
+        {% for event in events %}
+            <tr>
+                <td>{{ event.id }}</td>
+                <td>{{ event.actor_email or "Unknown" }}</td>
+                <td><span class="badge badge-blue">{{ event.event_type }}</span></td>
+                <td>
+                    {% if event.target_user %}
+                        {{ event.target_user.name }}<br>
+                        <span class="muted">{{ event.target_user.email }}</span>
+                    {% else %}
+                        -
+                    {% endif %}
+                </td>
+                <td>{{ event.resource_name or "-" }}</td>
+                <td>
+                    {% if event.result in ["SUCCESS", "GRANTED"] %}
+                        <span class="badge badge-green">{{ event.result }}</span>
+                    {% elif event.result in ["FAILED", "DENIED"] %}
+                        <span class="badge badge-red">{{ event.result }}</span>
+                    {% else %}
+                        {{ event.result }}
+                    {% endif %}
+                </td>
+                <td>{{ event.details or "-" }}</td>
+                <td>{{ event.requested_at.strftime('%d %b %Y %H:%M:%S') if event.requested_at else "-" }}</td>
+            </tr>
+        {% endfor %}
+        </tbody>
+    </table>
+    {% else %}
+    <p class="muted">No events matched the selected filters.</p>
+    {% endif %}
+</div>
+
+{% endblock %}

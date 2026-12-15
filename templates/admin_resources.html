@@ -1,0 +1,395 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+<p class="muted">
+    RESOURCE MANAGEMENT
+</p>
+
+<h1>
+    Protected Resources
+</h1>
+
+<p class="muted">
+    Manage uploaded resources and their
+    CP-ABE access policies.
+</p>
+
+
+{% if service_online %}
+
+    <div class="success">
+        CP-ABE Service Online —
+        BSW07 / BN254 encryption service
+        is available.
+    </div>
+
+{% else %}
+
+    <div class="danger">
+        CP-ABE Service Offline —
+        start the Ubuntu CP-ABE service
+        before uploading or deleting resources.
+    </div>
+
+{% endif %}
+
+
+<a
+    class="button"
+    href="{{ url_for('upload_resource') }}"
+>
+    Upload Resource
+</a>
+
+
+<div class="wide-card">
+
+    <h2>
+        Resources
+    </h2>
+
+
+    {% if resources %}
+
+        <table>
+
+            <thead>
+
+                <tr>
+                    <th>ID</th>
+                    <th>File</th>
+                    <th>Role</th>
+                    <th>Department</th>
+                    <th>Min Level</th>
+                    <th>CP-ABE Policy</th>
+                    <th>Uploader</th>
+                    <th>Uploaded</th>
+                    <th>Action</th>
+                </tr>
+
+            </thead>
+
+
+            <tbody>
+
+                {% for resource in resources %}
+
+                    <tr>
+
+                        <td>
+                            {{ resource.id }}
+                        </td>
+
+                        <td>
+                            <strong>
+                                {{ resource.original_filename }}
+                            </strong>
+                        </td>
+
+                        <td>
+                            {{ resource.required_role }}
+                        </td>
+
+                        <td>
+                            {{ resource.required_department }}
+                        </td>
+
+                        <td>
+
+                            <span class="badge badge-blue">
+                                L{{ resource.minimum_authorization_level }}
+                            </span>
+
+                        </td>
+
+                        <td>
+                            {{ resource.cpabe_policy }}
+                        </td>
+
+                        <td>
+                            {{ resource.uploader.name }}
+                        </td>
+
+                        <td>
+
+                            {% if resource.uploaded_at %}
+
+                                {{ resource.uploaded_at.strftime(
+                                    '%d %b %Y %H:%M'
+                                ) }}
+
+                            {% else %}
+
+                                -
+
+                            {% endif %}
+
+                        </td>
+
+                        <td>
+
+                            <button
+                                type="button"
+                                class="button-danger delete-resource-button"
+                                data-resource-name="{{ resource.original_filename }}"
+                                data-delete-url="{{ url_for(
+                                    'delete_resource',
+                                    resource_id=resource.id
+                                ) }}"
+                                {% if not service_online %}
+                                    disabled
+                                {% endif %}
+                            >
+                                Delete
+                            </button>
+
+                        </td>
+
+                    </tr>
+
+                {% endfor %}
+
+            </tbody>
+
+        </table>
+
+    {% else %}
+
+        <p class="muted">
+            No resources have been uploaded yet.
+        </p>
+
+    {% endif %}
+
+</div>
+
+
+<!-- DELETE CONFIRMATION MODAL -->
+
+<div
+    class="modal-overlay"
+    id="deleteModal"
+    aria-hidden="true"
+>
+
+    <div
+        class="modal-card"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="deleteModalTitle"
+    >
+
+        <div class="modal-icon modal-icon-danger">
+            !
+        </div>
+
+
+        <h2 id="deleteModalTitle">
+            Delete Resource?
+        </h2>
+
+
+        <p class="modal-description">
+            You are about to permanently delete
+            <strong id="deleteResourceName"></strong>.
+        </p>
+
+
+        <div class="modal-warning">
+
+            <strong>
+                This action cannot be undone.
+            </strong>
+
+            <p>
+                The encrypted file and its CP-ABE
+                protected key will be removed.
+                Historical security audit records
+                will remain available.
+            </p>
+
+        </div>
+
+
+        <div class="modal-actions">
+
+            <button
+                type="button"
+                class="button-secondary"
+                id="cancelDeleteButton"
+            >
+                Cancel
+            </button>
+
+
+            <form
+                method="POST"
+                id="deleteResourceForm"
+            >
+
+                <input
+                    type="hidden"
+                    name="csrf_token"
+                    value="{{ csrf_token() }}"
+                >
+
+                <button
+                    type="submit"
+                    class="button-danger"
+                >
+                    Delete Resource
+                </button>
+
+            </form>
+
+        </div>
+
+    </div>
+
+</div>
+
+
+<script>
+
+    const deleteModal =
+        document.getElementById(
+            "deleteModal"
+        );
+
+    const deleteResourceName =
+        document.getElementById(
+            "deleteResourceName"
+        );
+
+    const deleteResourceForm =
+        document.getElementById(
+            "deleteResourceForm"
+        );
+
+    const cancelDeleteButton =
+        document.getElementById(
+            "cancelDeleteButton"
+        );
+
+    const deleteButtons =
+        document.querySelectorAll(
+            ".delete-resource-button"
+        );
+
+
+    function openDeleteModal(
+        resourceName,
+        deleteUrl
+    ) {
+
+        deleteResourceName.textContent =
+            resourceName;
+
+        deleteResourceForm.action =
+            deleteUrl;
+
+        deleteModal.classList.add(
+            "modal-visible"
+        );
+
+        deleteModal.setAttribute(
+            "aria-hidden",
+            "false"
+        );
+
+        document.body.classList.add(
+            "modal-open"
+        );
+
+        cancelDeleteButton.focus();
+
+    }
+
+
+    function closeDeleteModal() {
+
+        deleteModal.classList.remove(
+            "modal-visible"
+        );
+
+        deleteModal.setAttribute(
+            "aria-hidden",
+            "true"
+        );
+
+        document.body.classList.remove(
+            "modal-open"
+        );
+
+    }
+
+
+    deleteButtons.forEach(
+        function (button) {
+
+            button.addEventListener(
+                "click",
+                function () {
+
+                    openDeleteModal(
+                        button.dataset.resourceName,
+                        button.dataset.deleteUrl
+                    );
+
+                }
+            );
+
+        }
+    );
+
+
+    cancelDeleteButton.addEventListener(
+        "click",
+        function () {
+
+            closeDeleteModal();
+
+        }
+    );
+
+
+    deleteModal.addEventListener(
+        "click",
+        function (event) {
+
+            if (
+                event.target ===
+                deleteModal
+            ) {
+
+                closeDeleteModal();
+
+            }
+
+        }
+    );
+
+
+    document.addEventListener(
+        "keydown",
+        function (event) {
+
+            if (
+                event.key === "Escape"
+                &&
+                deleteModal.classList.contains(
+                    "modal-visible"
+                )
+            ) {
+
+                closeDeleteModal();
+
+            }
+
+        }
+    );
+
+</script>
+
+{% endblock %}

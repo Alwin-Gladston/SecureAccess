@@ -1,0 +1,84 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+<div class="card">
+
+    <p class="muted">
+        ACCOUNT REGISTRATION
+    </p>
+
+    <h2>
+        Create an account
+    </h2>
+
+    <p class="muted">
+        Security attributes will be assigned later
+        by an administrator.
+    </p>
+
+
+    <form method="POST">
+
+        <input
+            type="hidden"
+            name="csrf_token"
+            value="{{ csrf_token() }}"
+        >
+
+
+        <label>
+            Full Name
+        </label>
+
+        <input
+            type="text"
+            name="name"
+            placeholder="Enter your name"
+            required
+        >
+
+
+        <label>
+            Email Address
+        </label>
+
+        <input
+            type="email"
+            name="email"
+            placeholder="name@example.com"
+            required
+        >
+
+
+        <label>
+            Password
+        </label>
+
+        <input
+            type="password"
+            name="password"
+            minlength="8"
+            placeholder="Minimum 8 characters"
+            required
+        >
+
+
+        <button type="submit">
+            Create Account
+        </button>
+
+    </form>
+
+
+    <p class="muted">
+        Already registered?
+
+        <a href="{{ url_for('login') }}">
+            Login
+        </a>
+    </p>
+
+</div>
+
+{% endblock %}

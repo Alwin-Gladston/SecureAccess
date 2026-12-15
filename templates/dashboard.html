@@ -1,0 +1,100 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+<div class="wide-card">
+
+    <p class="muted">
+        USER DASHBOARD
+    </p>
+
+    <h1>
+        Welcome, {{ current_user.name }}
+    </h1>
+
+    <p class="muted">
+        Your security attributes are managed by the
+        system administrator and will determine access
+        to protected resources.
+    </p>
+
+
+    <div class="profile-grid">
+
+        <div class="profile-item">
+
+            <small>Email Address</small>
+
+            <strong>
+                {{ current_user.email }}
+            </strong>
+
+        </div>
+
+
+        <div class="profile-item">
+
+            <small>Role</small>
+
+            <strong>
+                {{ current_user.role or "Not assigned" }}
+            </strong>
+
+        </div>
+
+
+        <div class="profile-item">
+
+            <small>Department</small>
+
+            <strong>
+                {{ current_user.department or "Not assigned" }}
+            </strong>
+
+        </div>
+
+
+        <div class="profile-item">
+
+            <small>Authorization Level</small>
+
+            <span class="badge badge-blue">
+                Level {{ current_user.authorization_level }}
+            </span>
+
+        </div>
+
+
+        <div class="profile-item">
+
+            <small>Account Type</small>
+
+            <span class="badge badge-green">
+                Standard User
+            </span>
+
+        </div>
+
+
+        <div class="profile-item">
+
+            <small>Account Status</small>
+
+            <span class="badge badge-green">
+                Active
+            </span>
+
+        </div>
+
+    </div>
+
+
+    <p class="footer-note">
+        Security attributes cannot be modified by normal users.
+        Contact an administrator if your assigned information
+        needs to be changed.
+    </p>
+
+</div>
+
+{% endblock %}
